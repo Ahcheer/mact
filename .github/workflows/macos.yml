@@ -1,0 +1,29 @@
+name: macOS sandbox
+on:
+  workflow_dispatch:        # 只允许手动点按钮触发
+
+jobs:
+  mac:
+    runs-on: macos-14       # Apple 芯片 M1；要 Intel 就写 macos-13
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 看看环境
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          df -h /
+
+      - name: 装点东西并跑脚本
+        run: |
+          brew install jq
+          jq --version
+          mkdir -p out
+          echo "hello from $(sw_vers -productVersion) $(uname -m)" > out/result.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: out/
